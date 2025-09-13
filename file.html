@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Student Finance Manager — Mallareddy</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    /* subtle card glow for attractiveness */
+    .glow { box-shadow: 0 10px 30px rgba(99,102,241,0.12); }
+    .pulse-border { animation: pulse 2s infinite; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 rgba(99,102,241,0.12);} 70% { box-shadow: 0 0 30px rgba(99,102,241,0.08);} 100% { box-shadow: 0 0 0 rgba(99,102,241,0.00);} }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-50 via-pink-50 to-yellow-50 text-gray-800">
+  <div class="max-w-7xl mx-auto p-6">
+    <!-- Header -->
+    <header class="flex items-center justify-between mb-6">
+      <div class="flex items-center gap-4">
+        <div class="bg-gradient-to-br from-indigo-600 to-pink-500 text-white w-14 h-14 rounded-2xl flex items-center justify-center text-2xl font-bold shadow-lg">MRU</div>
+        <div>
+          <h1 class="text-2xl font-extrabold">Mallareddy Student Finance Manager</h1>
+          <p class="text-sm text-gray-600">Smart budgeting • Expense insights • Goal tracking</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <button id="saveBtn" class="px-4 py-2 bg-indigo-600 text-white rounded-lg">Save</button>
+        <button id="resetBtn" class="px-4 py-2 border rounded-lg">Reset</button>
+      </div>
+    </header>
+
+    <!-- Hero / summary -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+      <div class="lg:col-span-2 bg-white rounded-2xl p-6 glow">
+        <div class="flex items-center gap-6">
+          <div class="flex-1">
+            <h2 class="text-xl font-semibold">Welcome back 👋</h2>
+            <p class="text-gray-600 mt-1">Manage your monthly budget, track expenses automatically and get predictive insights tailored for students.</p>
+            <div class="mt-4 grid grid-cols-2 gap-3">
+              <div class="p-4 bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-lg">
+                <div class="text-sm text-gray-500">Monthly Budget</div>
+                <div id="budgetAmount" class="text-2xl font-bold">₹ 10,000</div>
+              </div>
+              <div class="p-4 bg-gradient-to-br from-pink-50 to-pink-100 rounded-lg">
+                <div class="text-sm text-gray-500">Available</div>
+                <div id="availableAmount" class="text-2xl font-bold text-green-600">₹ 8,450</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="w-48 h-32 bg-cover rounded-xl shadow-lg" style="background-image:url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=80');"></div>
+        </div>
+      </div>
+
+      <!-- Alerts -->
+      <aside id="alertsPanel" class="bg-white rounded-2xl p-4 glow">
+        <h3 class="font-semibold mb-2">Alerts</h3>
+        <ul id="alertsList" class="text-sm text-gray-700 space-y-2">
+          <!-- Alerts will fill here -->
+        </ul>
+      </aside>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Add Expense -->
+      <section class="bg-white rounded-2xl p-6 shadow-lg">
+        <h3 class="text-lg font-semibold mb-4">Add Expense</h3>
+        <form id="expenseForm" class="space-y-3">
+          <div>
+            <label class="text-sm">Description</label>
+            <input id="desc" class="w-full border rounded px-3 py-2" placeholder="eg. Pizza, Bus pass, Textbook" required />
+          </div>
+          <div>
+            <label class="text-sm">Amount (₹)</label>
+            <input id="amount" type="number" min="0" step="0.01" class="w-full border rounded px-3 py-2" placeholder="eg. 250" required />
+          </div>
+          <div>
+            <label class="text-sm">Date</label>
+            <input id="date" type="date" class="w-full border rounded px-3 py-2" />
+          </div>
+          <div class="flex gap-2">
+            <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg">Add</button>
+            <button type="button" id="autoCategorizeBtn" class="px-4 py-2 border rounded-lg">Auto-categorize demo</button>
+          </div>
+          <div class="text-xs text-gray-500">The app auto-categorizes expenses using keyword rules. Connect an NLP backend for advanced parsing.</div>
+        </form>
+
+        <hr class="my-4" />
+
+        <h4 class="font-semibold mb-2">Quick Add</h4>
+        <div class="grid grid-cols-2 gap-2">
+          <button class="quick px-3 py-2 bg-yellow-100 rounded" data-desc="Cafeteria" data-amt="80">Cafeteria ₹80</button>
+          <button class="quick px-3 py-2 bg-yellow-100 rounded" data-desc="Bus fare" data-amt="30">Bus ₹30</button>
+          <button class="quick px-3 py-2 bg-yellow-100 rounded" data-desc="Notes" data-amt="400">Notes ₹400</button>
+          <button class="quick px-3 py-2 bg-yellow-100 rounded" data-desc="Movie" data-amt="200">Movie ₹200</button>
+        </div>
+      </section>
+
+      <!-- Charts -->
+      <section class="bg-white rounded-2xl p-6 shadow-lg lg:col-span-2">
+        <div class="flex items-start justify-between">
+          <h3 class="text-lg font-semibold mb-3">Spending Overview</h3>
+          <div class="text-sm text-gray-500">Auto categorization • Predictive forecast</div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div>
+            <canvas id="categoryChart" height="240"></canvas>
+          </div>
+          <div>
+            <canvas id="trendChart" height="240"></canvas>
+          </div>
+        </div>
+
+        <div class="mt-6">
+          <h4 class="font-semibold">Recent Transactions</h4>
+          <div id="txList" class="mt-3 space-y-2 max-h-44 overflow-y-auto"></div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Goals & Optimization -->
+    <section class="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="bg-white p-6 rounded-2xl shadow-lg">
+        <h3 class="font-semibold mb-3">Goals</h3>
+        <form id="goalForm" class="space-y-3">
+          <input id="goalName" class="w-full border rounded px-3 py-2" placeholder="Goal name (eg. Laptop)" required />
+          <input id="goalAmount" type="number" min="0" class="w-full border rounded px-3 py-2" placeholder="Target amount (₹)" required />
+          <div class="flex gap-2">
+            <button type="submit" class="px-3 py-2 bg-indigo-600 text-white rounded">Add Goal</button>
+            <button type="button" id="clearGoals" class="px-3 py-2 border rounded">Clear</button>
+          </div>
+        </form>
+        <div id="goalsList" class="mt-4 space-y-3"></div>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl shadow-lg">
+        <h3 class="font-semibold mb-3">Budget Optimization</h3>
+        <div id="optimization" class="text-sm text-gray-700">
+          <p>Enter realistic monthly budget and then add expenses — the tool will suggest optimizations.</p>
+          <div class="mt-4">
+            <label class="text-sm">Monthly Budget (₹)</label>
+            <input id="monthlyBudget" type="number" min="0" class="w-full border rounded px-3 py-2" value="10000" />
+            <button id="applyBudget" class="mt-3 px-3 py-2 bg-pink-500 text-white rounded">Apply Budget</button>
+          </div>
+        </div>
+        <div class="mt-4">
+          <h4 class="font-semibold">Suggestions</h4>
+          <ul id="suggestions" class="text-sm mt-2 text-gray-700"></ul>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl shadow-lg">
+        <h3 class="font-semibold mb-3">Predictive Analysis</h3>
+        <div id="predictive" class="text-sm text-gray-700">
+          <p>Based on recent monthly totals, we forecast next month's spending and show if you're on track.</p>
+          <div class="mt-4">
+            <div class="text-sm">Forecast (next month): <span id="forecastValue" class="font-bold">—</span></div>
+            <div class="text-xs text-gray-500 mt-2">(Simple linear trend + moving average)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mt-10 text-center text-gray-600 text-sm">
+      Built for students • Demo UI • Data stored in browser
+    </footer>
+  </div>
+
+  <script>
+    /************************************************************************
+     * Lightweight Intelligent Personal Finance Manager (front-end demo)
+     * - expense categorization (keywords)
+     * - charts (Chart.js)
+     * - predictive forecast (linear trend)
+     * - budget suggestions
+     * - goals & alerts
+     *
+     * Data kept in localStorage under key 'student_finance_demo'
+     ************************************************************************/
+
+    // ---------------------------
+    // Simple category rules (NLP-like)
+    // ---------------------------
+    const CATEGORY_KEYWORDS = {
+      Food: ['food','cafe','canteen','canteen','dining','pizza','burger','coffee','tea','cafeteria','meal','snack','breakfast','lunch','dinner'],
+      Transport: ['bus','train','metro','uber','ola','taxi','fare','petrol','fuel','auto','rickshaw','transport'],
+      Groceries: ['grocery','grocer','supermarket','milk','rice','vegetable','fruits','vegetables','store'],
+      Books: ['book','notes','textbook','stationery','pen','notebook','exam material','library fine','library'],
+      Entertainment: ['movie','netflix','spotify','concert','game','games','entertainment','party'],
+      Utilities: ['wifi','internet','electricity','bill','water','utility','recharge','mobile'],
+      Health: ['doctor','hospital','clinic','medicine','health','counsel','therapy'],
+      Others: []
+    };
+
+    function categorize(description) {
+      const txt = description.toLowerCase();
+      for (const [cat, keywords] of Object.entries(CATEGORY_KEYWORDS)) {
+        for (const kw of keywords) {
+          if (txt.includes(kw)) return cat;
+        }
+      }
+      // fuzzy fallback: numbers/rupee words → Others
+      return 'Others';
+    }
+
+    // ---------------------------
+    // Storage & initial demo data
+    // ---------------------------
+    const STORAGE_KEY = 'student_finance_demo_v1';
+    const demoData = {
+      budget: 10000,
+      expenses: [
+        {desc:'Cafeteria', amt:80, date: daysAgo(2), cat:'Food'},
+        {desc:'Bus pass', amt:120, date: daysAgo(4), cat:'Transport'},
+        {desc:'Textbook', amt:450, date: daysAgo(10), cat:'Books'},
+        {desc:'Movie', amt:200, date: daysAgo(12), cat:'Entertainment'},
+        {desc:'Groceries', amt:550, date: daysAgo(8), cat:'Groceries'},
+        {desc:'Gym', amt:500, date: daysAgo(20), cat:'Sports'},
+        {desc:'Clinic visit', amt:300, date: daysAgo(6), cat:'Health'}
+      ],
+      goals: []
+    };
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(demoData));
+        return structuredClone(demoData);
+      }
+      try {
+        return JSON.parse(raw);
+      } catch (e) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(demoData));
+        return structuredClone(demoData);
+      }
+    }
+
+    function saveState(state) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      showToast('Saved to browser local storage');
+    }
+
+    function resetState() {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+
+    // ---------------------------
+    // Utilities
+    // ---------------------------
+    function daysAgo(n) {
+      const d = new Date();
+      d.setDate(d.getDate() - n);
+      return d.toISOString().slice(0,10);
+    }
+
+    function formatRupee(x) {
+      return ₹ ${Number(x).toLocaleString('en-IN', { maximumFractionDigits: 2 })};
+    }
+
+    function showToast(msg) {
+      // quick small toast in top-right
+      const t = document.createElement('div');
+      t.innerText = msg;
+      t.className = 'fixed right-6 top-6 bg-indigo-600 text-white px-4 py-2 rounded shadow-lg';
+      document.body.appendChild(t);
+      setTimeout(()=> t.remove(), 1800);
+    }
+
+    // ---------------------------
+    // Simple analytics & forecasting
+    // ---------------------------
+    function totalByCategory(expenses) {
+      const map = {};
+      for (const e of expenses) {
+        const cat = e.cat || categorize(e.desc);
+        map[cat] = (map[cat]||0) + Number(e.amt);
+      }
+      return map;
+    }
+
+    function monthlyTotals(expenses, months = 6) {
+      // return totals per month label (YYYY-MM)
+      const now = new Date();
+      const res = [];
+      for (let m = months-1; m >= 0; m--) {
+        const d = new Date(now.getFullYear(), now.getMonth()-m, 1);
+        const key = ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')};
+        const tot = expenses.reduce((s,e)=>{
+          const eDate = new Date(e.date);
+          const k = ${eDate.getFullYear()}-${String(eDate.getMonth()+1).padStart(2,'0')};
+          return s + (k===key ? Number(e.amt) : 0);
+        }, 0);
+        res.push({key, tot});
+      }
+      return res;
+    }
+
+    // linear regression for simple trend forecast next month
+    function linearForecast(values) {
+      // values = [{key, tot}] length n
+      const n = values.length;
+      if (n < 2) return null;
+      const xs = values.map((_,i)=>i+1);
+      const ys = values.map(v=>v.tot);
+      const xMean = xs.reduce((a,b)=>a+b,0)/n;
+      const yMean = ys.reduce((a,b)=>a+b,0)/n;
+      let num=0, den=0;
+      for (let i=0;i<n;i++){ num += (xs[i]-xMean)(ys[i]-yMean); den += (xs[i]-xMean)*2; }
+      const slope = den===0 ? 0 : num/den;
+      const intercept = yMean - slope*xMean;
+      const nextX = n+1;
+      const forecast = intercept + slope * nextX;
+      return Math.max(0, forecast);
+    }
+
+    // moving average
+    function movingAverage(values, k=3) {
+      const arr = values.map(v=>v.tot);
+      if (arr.length === 0) return 0;
+      const n = arr.length;
+      const lastK = arr.slice(Math.max(0, n-k), n);
+      const avg = lastK.reduce((a,b)=>a+b,0)/lastK.length;
+      return avg;
+    }
+
+    // detect unusual spending: if last expense > mean * factor
+    function detectUnusual(expenses) {
+      if (expenses.length === 0) return [];
+      const amts = expenses.map(e=>Number(e.amt));
+      const mean = amts.reduce((a,b)=>a+b,0)/amts.length;
+      return expenses.filter(e=>e.amt > mean*3); // threshold 3x
+    }
+
+    // generate suggestions for budget optimizations
+    function budgetSuggestions(state) {
+      const budget = Number(state.budget||10000);
+      const monthTotals = monthlyTotals(state.expenses, 3).map(v=>v.tot);
+      const recent = monthTotals[monthTotals.length-1] || 0;
+      const suggestions = [];
+      if (recent > budget) {
+        const diff = recent - budget;
+        suggestions.push(You're over budget this month by ${formatRupee(diff)}. Consider cutting discretionary spend by ${Math.ceil((diff/budget)*100)}%.);
+      } else {
+        suggestions.push(You're within budget. You saved ${formatRupee(budget - recent)} so far this month.);
+      }
+      // category reductions
+      const catMap = totalByCategory(state.expenses);
+      // find largest discretionary category
+      const discretionary = ['Entertainment','Food','Transport'];
+      let topCat = null, topAmt = 0;
+      for (const c of discretionary) {
+        if ((catMap[c]||0) > topAmt) { topAmt = catMap[c]; topCat = c; }
+      }
+      if (topCat) suggestions.push(Consider reducing ${topCat} by 10% to save approx ${formatRupee(topAmt*0.1)} monthly.);
+      return suggestions;
+    }
+
+    // ---------------------------
+    // UI binding & charts
+    // ---------------------------
+    let state = loadState();
+
+    // Initialize display
+    document.getElementById('budgetAmount').innerText = formatRupee(state.budget || 10000);
+    document.getElementById('monthlyBudget').value = state.budget || 10000;
+
+    // alerts
+    function refreshAlerts() {
+      const alerts = [];
+      // budget threshold
+      const budget = Number(state.budget || 10000);
+      const month = monthlyTotals(state.expenses,1)[0].tot || 0;
+      if (month > budget * 0.9) alerts.push({type:'warning', text:Spending is at ${Math.round((month/budget)*100)}% of your budget.});
+      // unusual expenses
+      const unusual = detectUnusual(state.expenses);
+      for (const u of unusual) alerts.push({type:'danger', text:Unusual expense detected: ${u.desc} ${formatRupee(u.amt)} on ${u.date}});
+      // alerts UI
+      const container = document.getElementById('alertsList');
+      container.innerHTML = '';
+      if (alerts.length === 0) {
+        container.innerHTML = <li class="text-sm text-gray-500">No alerts. You're doing great 👍</li>;
+      } else {
+        for (const a of alerts) {
+          const li = document.createElement('li');
+          li.className = p-2 rounded ${a.type==='danger' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'};
+          li.innerText = a.text;
+          container.appendChild(li);
+        }
+      }
+    }
+
+    // charts setup
+    const catCtx = document.getElementById('categoryChart').getContext('2d');
+    const trendCtx = document.getElementById('trendChart').getContext('2d');
+
+    let catChart = null, trendChart = null;
+
+    function renderCharts() {
+      const catMap = totalByCategory(state.expenses);
+      const labels = Object.keys(catMap);
+      const data = labels.map(l=>catMap[l]);
+      // category chart - doughnut
+      if (catChart) catChart.destroy();
+      catChart = new Chart(catCtx, {
+        type: 'doughnut',
+        data: { labels, datasets: [{ data, backgroundColor: ['#6366F1','#EC4899','#FBBF24','#10B981','#F97316','#60A5FA','#A78BFA','#34D399'] }]},
+        options: { plugins: {legend:{position:'bottom'} } }
+      });
+
+      // trend chart - monthly totals + forecast
+      const months = monthlyTotals(state.expenses,6);
+      const labels2 = months.map(m=>m.key);
+      const totals = months.map(m=>m.tot);
+      const forecastVal = Math.round(linearForecast(months) || movingAverage(months,3) || 0);
+      if (trendChart) trendChart.destroy();
+      trendChart = new Chart(trendCtx, {
+        type: 'line',
+        data: {
+          labels: [...labels2, 'Next'],
+          datasets: [
+            { label: 'Monthly Spending', data: [...totals, null], borderColor:'#6366F1', fill:false, tension:0.3 },
+            { label: 'Forecast', data: [...Array(totals.length).fill(null), forecastVal], borderColor:'#FB7185', borderDash:[6,4], fill:false, tension:0.3 }
+          ]
+        },
+        options: { plugins:{legend:{position:'bottom'}} }
+      });
+      document.getElementById('forecastValue').innerText = forecastVal ? formatRupee(forecastVal) : '—';
+    }
+
+    // transactions list
+    function renderTxList() {
+      const list = document.getElementById('txList');
+      list.innerHTML = '';
+      const sorted = [...state.expenses].sort((a,b)=> new Date(b.date)-new Date(a.date)).slice(0,12);
+      for (const e of sorted) {
+        const div = document.createElement('div');
+        div.className = 'flex items-center justify-between p-3 border rounded';
+        div.innerHTML = `<div>
+            <div class="font-medium">${e.desc}</div>
+            <div class="text-xs text-gray-500">${e.cat || categorize(e.desc)} • ${e.date}</div>
+          </div>
+          <div class="font-semibold">${formatRupee(e.amt)}</div>`;
+        list.appendChild(div);
+      }
+      // available amount
+      const budget = Number(state.budget || 10000);
+      // month spent
+      const spent = monthlyTotals(state.expenses,1)[0].tot || 0;
+      const available = Math.max(0, budget - spent);
+      document.getElementById('availableAmount').innerText = formatRupee(available);
+    }
+
+    // goals list
+    function renderGoals() {
+      const gcont = document.getElementById('goalsList');
+      gcont.innerHTML = '';
+      for (const g of state.goals || []) {
+        const div = document.createElement('div');
+        const progress = Math.min(100, Math.round((g.saved||0)/g.target*100));
+        div.className = 'p-3 border rounded';
+        div.innerHTML = `<div class="flex justify-between"><div class="font-medium">${g.name}</div><div class="text-sm">${formatRupee(g.saved||0)}/${formatRupee(g.target)}</div></div>
+          <div class="w-full bg-gray-100 h-3 rounded mt-2 overflow-hidden"><div style="width:${progress}%" class="h-3 bg-indigo-500"></div></div>
+          <div class="text-xs text-gray-500 mt-1">Progress: ${progress}%</div>`;
+        gcont.appendChild(div);
+      }
+      if (!state.goals || state.goals.length === 0) gcont.innerHTML = '<div class="text-sm text-gray-500">No goals yet — add one to save for something special.</div>';
+    }
+
+    // suggestions & optimization
+    function refreshSuggestions() {
+      const sug = budgetSuggestions(state);
+      const sEl = document.getElementById('suggestions');
+      sEl.innerHTML = '';
+      for (const s of sug) {
+        const li = document.createElement('li');
+        li.className = 'mb-2';
+        li.innerText = s;
+        sEl.appendChild(li);
+      }
+    }
+
+    // re-render everything
+    function refreshUI() {
+      document.getElementById('budgetAmount').innerText = formatRupee(state.budget || 10000);
+      renderCharts();
+      renderTxList();
+      renderGoals();
+      refreshSuggestions();
+      refreshAlerts();
+    }
+
+    // ---------------------------
+    // Form handlers
+    // ---------------------------
+    document.getElementById('expenseForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const desc = document.getElementById('desc').value.trim();
+      const amt = Number(document.getElementById('amount').value);
+      const date = document.getElementById('date').value || new Date().toISOString().slice(0,10);
+      if (!desc || !amt) return;
+      const cat = categorize(desc);
+      state.expenses.push({desc, amt, date, cat});
+      saveState(state);
+      document.getElementById('desc').value = '';
+      document.getElementById('amount').value = '';
+      refreshUI();
+    });
+
+    // quick add
+    document.querySelectorAll('.quick').forEach(b=>{
+      b.addEventListener('click', ()=> {
+        const desc = b.dataset.desc;
+        const amt = Number(b.dataset.amt);
+        const date = new Date().toISOString().slice(0,10);
+        const cat = categorize(desc);
+        state.expenses.push({desc, amt, date, cat});
+        saveState(state);
+        refreshUI();
+      });
+    });
+
+    // auto categorize demo (process existing uncategorized)
+    document.getElementById('autoCategorizeBtn').addEventListener('click', ()=>{
+      let count = 0;
+      state.expenses = state.expenses.map(e => {
+        if (!e.cat || e.cat==='') { e.cat = categorize(e.desc); count++; }
+        return e;
+      });
+      saveState(state);
+      refreshUI();
+      showToast(Auto-categorized ${count} items);
+    });
+
+    // goals
+    document.getElementById('goalForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const name = document.getElementById('goalName').value.trim();
+      const target = Number(document.getElementById('goalAmount').value);
+      if (!name || !target) return;
+      state.goals = state.goals || [];
+      state.goals.push({name, target, saved:0});
+      saveState(state);
+      document.getElementById('goalName').value = '';
+      document.getElementById('goalAmount').value = '';
+      refreshUI();
+    });
+
+    document.getElementById('clearGoals').addEventListener('click', ()=>{
+      state.goals = [];
+      saveState(state);
+      refreshUI();
+    });
+
+    // budget apply
+    document.getElementById('applyBudget').addEventListener('click', ()=>{
+      const val = Number(document.getElementById('monthlyBudget').value || 0);
+      if (val <= 0) return showToast('Enter a valid budget');
+      state.budget = val;
+      saveState(state);
+      refreshUI();
+    });
+
+    // save & reset
+    document.getElementById('saveBtn').addEventListener('click', ()=> saveState(state));
+    document.getElementById('resetBtn').addEventListener('click', ()=> {
+      if (confirm('Reset demo data? This clears saved data in your browser.')) resetState();
+    });
+
+    // load initial UI
+    refreshUI();
+
+    // expose for dev debugging (optional)
+    window._finance_state = state;
+    window._refreshUI = refreshUI;
+  </script>
+</body>
+</html>
+
+</body>
+</html>
